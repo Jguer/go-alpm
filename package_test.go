@@ -116,3 +116,25 @@ func TestPkgFiles(t *testing.T) {
 		t.Errorf("File should be nil but got %v", err)
 	}
 }
+
+func TestComputeReverseDependencies(t *testing.T) {
+	h, err := alpm.Initialize("/", "/var/lib/pacman")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer h.Release()
+
+	db, err := h.LocalDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	pkg := db.Pkg("glibc")
+	if pkg == nil {
+		t.Fatal("glibc is not installed")
+	}
+	if len(pkg.ComputeRequiredBy()) == 0 {
+		t.Error("glibc should be required by other packages")
+	}
+	pkg.ComputeOptionalFor()
+}
