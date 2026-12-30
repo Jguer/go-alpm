@@ -256,7 +256,8 @@ func (pkg *Package) ComputeRequiredBy() []string {
 	result := C.alpm_pkg_compute_requiredby(pkg.pmpkg)
 	requiredby := make([]string, 0)
 
-	for i := (*list)(unsafe.Pointer(result)); i != nil; i = i.Next {
+	for i := (*list)(unsafe.Pointer(result)); i != nil; {
+		nxt := i.Next
 		if i.Data != nil {
 			name := C.GoString((*C.char)(i.Data))
 			requiredby = append(requiredby, name)
@@ -265,6 +266,7 @@ func (pkg *Package) ComputeRequiredBy() []string {
 		}
 
 		C.free(unsafe.Pointer(i))
+		i = nxt
 	}
 
 	return requiredby
@@ -275,7 +277,8 @@ func (pkg *Package) ComputeOptionalFor() []string {
 	result := C.alpm_pkg_compute_optionalfor(pkg.pmpkg)
 	optionalfor := make([]string, 0)
 
-	for i := (*list)(unsafe.Pointer(result)); i != nil; i = i.Next {
+	for i := (*list)(unsafe.Pointer(result)); i != nil; {
+		nxt := i.Next
 		if i.Data != nil {
 			name := C.GoString((*C.char)(i.Data))
 			optionalfor = append(optionalfor, name)
@@ -284,6 +287,7 @@ func (pkg *Package) ComputeOptionalFor() []string {
 		}
 
 		C.free(unsafe.Pointer(i))
+		i = nxt
 	}
 
 	return optionalfor
